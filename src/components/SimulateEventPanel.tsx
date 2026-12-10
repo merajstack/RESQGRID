@@ -54,32 +54,32 @@ export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, d
   };
 
   return (
-    <section aria-labelledby="simulate-heading" className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl p-6 space-y-6 shadow-sm">
+    <section aria-labelledby="simulate-heading" className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm">
       <div>
-        <h2 id="simulate-heading" className="text-lg font-bold">Simulate Emergency Events & Gemini AI Parser</h2>
+        <h2 id="simulate-heading" className="text-lg font-bold text-slate-900">Simulate Emergency Events & Gemini AI Parser</h2>
         <p className="text-xs text-[var(--text-muted)]">Inject real-time scenarios, weather changes, and parse free-text SMS requests using Gemini AI</p>
       </div>
 
       {errorMsg && (
-        <div id="sim-error" role="alert" className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-lg text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div id="sim-error" role="alert" className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2 font-medium">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {successMsg && (
-        <div role="status" aria-live="polite" className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-lg text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div role="status" aria-live="polite" className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs flex items-center gap-2 font-medium">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{successMsg}</span>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* SMS / Request Parser Form */}
-        <form onSubmit={handleSmsSubmit} className="space-y-4 bg-[var(--bg-card)]/50 p-4 rounded-lg border border-[var(--border-color)]">
-          <h3 className="text-sm font-semibold text-white">Parse Emergency SMS (Gemini AI)</h3>
+        <form onSubmit={handleSmsSubmit} className="space-y-4 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200">
+          <h3 className="text-sm font-semibold text-emerald-950">Parse Emergency SMS (Gemini AI)</h3>
           <div>
-            <label htmlFor="sms-input" className="block text-xs font-medium text-[var(--text-muted)] mb-1">
+            <label htmlFor="sms-input" className="block text-xs font-medium text-slate-700 mb-1.5">
               Free-text SMS / Distress Call Message
             </label>
             <textarea
@@ -88,13 +88,13 @@ export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, d
               onChange={(e) => setSmsText(e.target.value)}
               placeholder="e.g. 150 families stranded near Sarapaka bridge urgently need drinking water and medicine."
               aria-describedby={errorMsg ? 'sim-error' : undefined}
-              className="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg p-3 text-xs text-white focus:outline-none focus:border-[var(--accent)] min-h-[90px]"
+              className="w-full bg-white border border-emerald-200 rounded-xl p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 min-h-[90px]"
             />
           </div>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-2.5 px-4 bg-[#34d399] hover:bg-[#10b981] text-[#052e16] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-emerald-200 disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             <span>{isSubmitting ? 'Parsing via Gemini AI...' : 'Parse & Register Request'}</span>
@@ -102,26 +102,28 @@ export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, d
         </form>
 
         {/* Weather / Rainfall Simulator Form */}
-        <form onSubmit={handleRainfallUpdate} className="space-y-4 bg-[var(--bg-card)]/50 p-4 rounded-lg border border-[var(--border-color)]">
-          <h3 className="text-sm font-semibold text-white">Weather & Flood Injector</h3>
-          <div>
-            <label htmlFor="rainfall-input" className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-              Rainfall Intensity (mm / 24h)
-            </label>
-            <input
-              id="rainfall-input"
-              type="number"
-              value={rainfallVal}
-              onChange={(e) => setRainfallVal(e.target.value)}
-              aria-describedby={errorMsg ? 'sim-error' : undefined}
-              className="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-[var(--accent)]"
-            />
+        <form onSubmit={handleRainfallUpdate} className="space-y-4 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h3 className="text-sm font-semibold text-emerald-950">Weather & Flood Injector</h3>
+            <div>
+              <label htmlFor="rainfall-input" className="block text-xs font-medium text-slate-700 mb-1.5">
+                Rainfall Intensity (mm / 24h)
+              </label>
+              <input
+                id="rainfall-input"
+                type="number"
+                value={rainfallVal}
+                onChange={(e) => setRainfallVal(e.target.value)}
+                aria-describedby={errorMsg ? 'sim-error' : undefined}
+                className="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
           </div>
           <button
             type="submit"
-            className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition-all flex items-center justify-center gap-2 cursor-pointer mt-7"
+            className="w-full py-2.5 px-4 bg-white hover:bg-emerald-100 text-emerald-950 text-xs font-semibold rounded-xl border border-emerald-300 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
-            <CloudRain className="w-4 h-4" />
+            <CloudRain className="w-4 h-4 text-emerald-700" />
             <span>Update Rainfall & Hazards</span>
           </button>
         </form>

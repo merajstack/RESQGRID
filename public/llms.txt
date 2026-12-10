@@ -1,0 +1,23 @@
+# Relief Swarm (RESQGRID)
+
+> AI Emergency Response & Supply Chain Coordination Platform for Godavari Basin flood operations near Bhadrachalam.
+
+## Overview
+Relief Swarm is an emergency logistics, geospatial hazard mapping, and multi-agent dispatch coordination web application. It combines live Google Maps satellite/hybrid telemetry, deterministic multi-agent route and inventory orchestration, human-in-the-loop safety auditing, and Gemini AI natural-language SMS distress parsing.
+
+## Key Capabilities & Sections
+- **Sector Map (`#map-section-heading`)**: Live Google Maps Satellite/Hybrid view of the Godavari Basin showing supply depots, relief shelters, active vehicles (drones, rescue boats, heavy trucks), road segment risk scores, and flood hazard polygons, plus an accessible route telemetry table.
+- **Disaster Field Gallery (`#disasters-heading`)**: Interactive GSAP Flip gallery covering River & Urban Flood, Cyclone & Storm Surge, Wildfire Smoke Zone, Landslide & Slope Failure, and Structural Collapse profiles.
+- **Simulate & SMS Parser (`#simulate-heading`)**: Emergency SMS distress message parser powered by Gemini AI (`/api/gemini`) and a real-time rainfall/flood intensity injector.
+- **AI Decision Cards (`#decisions-heading`)**: Dispatch rationale, risk/delay tradeoffs, and multi-language driver instructions in English, Telugu, and Hindi.
+- **Auditor Safety Gate (`#approval-heading`)**: Human-in-the-loop approval queue for high-risk routes requiring manual authorization or rejection.
+- **KPI & Metrics (`#kpi-heading`)**: Priority-weighted demand served, replan execution latency, and hazard zone avoidance metrics.
+- **Swarm Orchestration Modal**: Multi-agent analysis popup triggered by "Run Swarm Orchestration", highlighting critical findings, blocked routes, and audit flags.
+
+## API Endpoints
+- `GET /api/health` — Returns `{ "status": "ok", "timestamp": <number> }`.
+- `POST /api/gemini` — Server-side Gemini AI proxy supporting tasks: `parse_request`, `explain_decision`, `translate_message`, and `sitrep` with prompt-injection sanitization and deterministic fallback.
+
+## Deployment & Indexing
+- Hosted as a Vite React + TypeScript SPA with Vercel Serverless Functions (`/api/*`).
+- Publicly crawlable by search engines and AI assistants (`robots.txt`, `sitemap.xml`, `llms.txt`, JSON-LD `WebApplication` schema).

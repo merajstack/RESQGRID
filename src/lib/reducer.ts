@@ -80,7 +80,9 @@ export function simulationReducer(state: SimulationState, event: ReliefEvent): S
       let updatedVehicles = state.vehicles;
 
       if (approved) {
-        const plan = state.dispatchPlans.find((p) => p.id === planId);
+        const plan =
+          state.dispatchPlans.find((p) => p.id === planId) ||
+          state.approvalQueue.find((p) => p.id === planId);
         if (plan) {
           updatedSuppliers = state.suppliers.map((sup) => {
             if (sup.id === plan.supplierId) {

@@ -1,6 +1,6 @@
 /** Deterministic seeded simulator scenario: Godavari flood near Bhadrachalam. */
 
-import { SimulationState, Priority, SupplyType, Supplier, Shelter, Vehicle, RoadSegment, Polygon, ReliefEvent, EventType } from './types';
+import { SimulationState, Priority, SupplyType, Supplier, Shelter, Vehicle, RoadSegment, Polygon, ReliefEvent, EventType, DispatchPlan } from './types';
 
 /** Generate initial deterministic simulation state for Bhadrachalam Godavari flood scenario. */
 export function createInitialSimulationState(seed: number = 2026): SimulationState {
@@ -146,6 +146,48 @@ export function createInitialSimulationState(seed: number = 2026): SimulationSta
     payload: { seed, message: 'Initialized Godavari flood scenario near Bhadrachalam' },
   };
 
+  const initialApprovalQueue: DispatchPlan[] = [
+    {
+      id: `audit-${seed}-1`,
+      vehicleId: 'veh-3',
+      shelterId: 'shelter-1',
+      supplierId: 'sup-1',
+      supplyType: SupplyType.MEDICAL,
+      quantity: 120,
+      routeSegmentIds: ['seg-1'],
+      maxRouteRisk: 0.78,
+      needsApproval: true,
+      approved: false,
+      status: 'PENDING_AUDIT',
+    },
+    {
+      id: `audit-${seed}-2`,
+      vehicleId: 'veh-1',
+      shelterId: 'shelter-3',
+      supplierId: 'sup-1',
+      supplyType: SupplyType.WATER,
+      quantity: 1200,
+      routeSegmentIds: ['seg-2', 'seg-3'],
+      maxRouteRisk: 0.84,
+      needsApproval: true,
+      approved: false,
+      status: 'PENDING_AUDIT',
+    },
+    {
+      id: `audit-${seed}-3`,
+      vehicleId: 'veh-4',
+      shelterId: 'shelter-4',
+      supplierId: 'sup-3',
+      supplyType: SupplyType.FOOD,
+      quantity: 500,
+      routeSegmentIds: ['seg-4'],
+      maxRouteRisk: 0.91,
+      needsApproval: true,
+      approved: false,
+      status: 'PENDING_AUDIT',
+    },
+  ];
+
   return {
     version: 1,
     timestamp: Date.now(),
@@ -158,6 +200,6 @@ export function createInitialSimulationState(seed: number = 2026): SimulationSta
     hazardPolygons,
     dispatchPlans: [],
     eventLog: [initialEvent],
-    approvalQueue: [],
+    approvalQueue: initialApprovalQueue,
   };
 }
