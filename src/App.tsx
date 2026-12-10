@@ -70,14 +70,7 @@ export default function App() {
         />
 
         <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
-          <ChallengesStrip />
           <MapPanel state={state} />
-          <ProblemStatementCoverage
-            tickCount={clock.tickCount}
-            dispatchCount={state.dispatchPlans.length}
-            pendingAudits={state.approvalQueue.length}
-          />
-          <GoogleServicesStatusPanel />
           <SimulateEventPanel state={state} dispatchEvent={dispatchEvent} />
           <DecisionCards dispatchPlans={state.dispatchPlans} />
           <ApprovalQueue approvalQueue={state.approvalQueue} onApprove={handleApprovePlan} />
@@ -85,6 +78,13 @@ export default function App() {
           <Suspense fallback={null}>
             <DisasterGallerySection />
           </Suspense>
+          <GoogleServicesStatusPanel />
+          <ChallengesStrip />
+          <ProblemStatementCoverage
+            tickCount={clock.tickCount}
+            dispatchCount={state.dispatchPlans.length}
+            pendingAudits={state.approvalQueue.length}
+          />
         </main>
 
         <Footer />

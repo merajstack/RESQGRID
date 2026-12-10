@@ -14,17 +14,13 @@ import {
 } from 'lucide-react';
 
 export const NAV_SECTIONS = [
-  { href: '#weather-vehicle-monitoring', label: 'Weather & Vehicle Monitoring', icon: Map },
-  { href: '#safe-delivery-routes', label: 'Safe Delivery Routes', icon: Map },
-  { href: '#simulate-heading', label: 'Regional Supplier Availability', icon: MessageSquare },
-  {
-    href: '#autonomous-relief-orders',
-    label: 'Autonomous Relief Orders & Deliveries',
-    icon: Layers,
-  },
-  { href: '#specialised-ai-agents', label: 'Specialised AI Agent Network', icon: CheckSquare },
-  { href: '#problem-statement-coverage', label: 'Problem Statement Coverage', icon: BarChart2 },
+  { href: '#weather-vehicle-monitoring', label: 'Monitoring', icon: Map },
+  { href: '#safe-delivery-routes', label: 'Safe Routes', icon: Map },
+  { href: '#simulate-heading', label: 'Suppliers & SMS', icon: MessageSquare },
+  { href: '#autonomous-relief-orders', label: 'Relief Orders', icon: Layers },
+  { href: '#specialised-ai-agents', label: 'Agent Network', icon: CheckSquare },
   { href: '#disasters-heading', label: 'Disaster Gallery', icon: Camera },
+  { href: '#problem-statement-coverage', label: 'Coverage', icon: BarChart2 },
 ];
 
 interface NavbarProps {
@@ -42,12 +38,9 @@ export const Navbar: React.FC<NavbarProps> = ({ pendingApprovals, onRunSwarm, on
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-slate-900 m-0">
-              Relief Swarm — AI-powered emergency response and supply chain coordination platform
-            </h1>
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 m-0">Relief Swarm</h1>
             <p className="text-xs text-slate-600 m-0">
-              Managing the distribution of essential supplies during emergencies through a
-              collaborative network of specialised AI agents
+              AI-powered emergency response and supply chain coordination platform
             </p>
           </div>
         </div>
