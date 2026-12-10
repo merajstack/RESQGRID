@@ -21,7 +21,7 @@ describe('External Services & Routing Test Suite', () => {
     });
     vi.stubGlobal('fetch', mockFetch);
 
-    const res = await callGeminiService('parse_request', { text: '100 families need water' });
+    const res = await callGeminiService<{ people: number }>('parse_request', { text: '100 families need water' });
     expect(res.success).toBe(true);
     expect(res.source).toBe('gemini');
     expect(res.data.people).toBe(100);

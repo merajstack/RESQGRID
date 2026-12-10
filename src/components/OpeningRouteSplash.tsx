@@ -8,8 +8,7 @@ interface OpeningRouteSplashProps {
   onComplete: () => void;
 }
 
-const ZIGZAG_PATH =
-  'M 45 128 L 145 36 L 250 132 L 355 34 L 455 122';
+const ZIGZAG_PATH = 'M 45 128 L 145 36 L 250 132 L 355 34 L 455 122';
 
 const CHECKPOINTS = [
   { x: 45, y: 128, pct: 0, label: 'Central Depot' },
@@ -202,7 +201,14 @@ export const OpeningRouteSplash: React.FC<OpeningRouteSplashProps> = ({ onComple
                 return (
                   <g key={cp.label}>
                     {isEnd && (
-                      <circle ref={pulseRef} cx={cp.x} cy={cp.y} r="12" fill="#34d399" opacity="0.55" />
+                      <circle
+                        ref={pulseRef}
+                        cx={cp.x}
+                        cy={cp.y}
+                        r="12"
+                        fill="#34d399"
+                        opacity="0.55"
+                      />
                     )}
                     <circle
                       cx={cp.x}

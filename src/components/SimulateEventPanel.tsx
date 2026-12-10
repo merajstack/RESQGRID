@@ -3,11 +3,12 @@
 import React, { useState } from 'react';
 import { EventType, SimulationState } from '../lib/types';
 import { callGeminiService } from '../lib/services/llm';
+import { ParsedRequestData } from '../lib/apiContract';
 import { CloudRain, Send, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface SimulateEventPanelProps {
   state: SimulationState;
-  dispatchEvent: (type: EventType, payload: Record<string, any>) => void;
+  dispatchEvent: (type: EventType, payload: Record<string, unknown>) => void;
 }
 
 export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, dispatchEvent }) => {
@@ -28,12 +29,14 @@ export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, d
     }
 
     setIsSubmitting(true);
-    const res = await callGeminiService('parse_request', { text: smsText });
+    const res = await callGeminiService<ParsedRequestData>('parse_request', { text: smsText });
     setIsSubmitting(false);
 
     if (res.success && res.data) {
       const parsed = res.data;
-      setSuccessMsg(`Successfully parsed SMS via ${res.source.toUpperCase()}: ${parsed.people} people need ${parsed.supplyType} at ${parsed.locationText} (${parsed.urgency} urgency).`);
+      setSuccessMsg(
+        `Successfully parsed SMS via ${res.source.toUpperCase()}: ${parsed.people} people need ${parsed.supplyType} at ${parsed.locationText} (${parsed.urgency} urgency).`
+      );
       dispatchEvent(EventType.DEMAND_REGISTERED, { parsed });
       setSmsText('');
     } else {
@@ -54,21 +57,37 @@ export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, d
   };
 
   return (
-    <section aria-labelledby="simulate-heading" className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm">
+    <section
+      aria-labelledby="simulate-heading"
+      className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm"
+    >
       <div>
-        <h2 id="simulate-heading" className="text-lg font-bold text-slate-900">Simulate Emergency Events & Gemini AI Parser</h2>
-        <p className="text-xs text-[var(--text-muted)]">Inject real-time scenarios, weather changes, and parse free-text SMS requests using Gemini AI</p>
+        <h2 id="simulate-heading" className="text-lg font-bold text-slate-900">
+          Simulate Emergency Events & Gemini AI Parser
+        </h2>
+        <p className="text-xs text-[var(--text-muted)]">
+          Inject real-time scenarios, weather changes, and parse free-text SMS requests using Gemini
+          AI
+        </p>
       </div>
 
       {errorMsg && (
-        <div id="sim-error" role="alert" className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2 font-medium">
+        <div
+          id="sim-error"
+          role="alert"
+          className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2 font-medium"
+        >
           <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {successMsg && (
-        <div role="status" aria-live="polite" className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs flex items-center gap-2 font-medium">
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs flex items-center gap-2 font-medium"
+        >
           <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{successMsg}</span>
         </div>
@@ -76,8 +95,13 @@ export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, d
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* SMS / Request Parser Form */}
-        <form onSubmit={handleSmsSubmit} className="space-y-4 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200">
-          <h3 className="text-sm font-semibold text-emerald-950">Parse Emergency SMS (Gemini AI)</h3>
+        <form
+          onSubmit={handleSmsSubmit}
+          className="space-y-4 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200"
+        >
+          <h3 className="text-sm font-semibold text-emerald-950">
+            Parse Emergency SMS (Gemini AI)
+          </h3>
           <div>
             <label htmlFor="sms-input" className="block text-xs font-medium text-slate-700 mb-1.5">
               Free-text SMS / Distress Call Message
@@ -102,11 +126,17 @@ export const SimulateEventPanel: React.FC<SimulateEventPanelProps> = ({ state, d
         </form>
 
         {/* Weather / Rainfall Simulator Form */}
-        <form onSubmit={handleRainfallUpdate} className="space-y-4 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200 flex flex-col justify-between">
+        <form
+          onSubmit={handleRainfallUpdate}
+          className="space-y-4 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200 flex flex-col justify-between"
+        >
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-emerald-950">Weather & Flood Injector</h3>
             <div>
-              <label htmlFor="rainfall-input" className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label
+                htmlFor="rainfall-input"
+                className="block text-xs font-medium text-slate-700 mb-1.5"
+              >
                 Rainfall Intensity (mm / 24h)
               </label>
               <input

@@ -49,12 +49,12 @@ export const DisasterGallerySection: React.FC = () => {
             Disaster Field Gallery & Hazard Visuals
           </h2>
           <p className="text-xs text-[var(--text-muted)]">
-            Interactive field reference across flood, cyclone, wildfire, landslide, and structural response zones
+            Interactive field reference across flood, cyclone, wildfire, landslide, and structural
+            response zones
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
-          <Camera className="w-3.5 h-3.5" />
-          5 Active Disaster Profiles
+          <Camera className="w-3.5 h-3.5" />5 Active Disaster Profiles
         </span>
       </div>
 

@@ -28,7 +28,12 @@ export function generateDispatchPlans(
     const shelter = shelters.find((s) => s.id === item.shelterId);
     if (!shelter) continue;
 
-    const supplierMatch = findBestSupplier(item.urgencySupply, item.requiredQty, shelter.location, suppliers);
+    const supplierMatch = findBestSupplier(
+      item.urgencySupply,
+      item.requiredQty,
+      shelter.location,
+      suppliers
+    );
     if (!supplierMatch) continue;
 
     const supplier = suppliers.find((s) => s.id === supplierMatch.supplierId);
@@ -36,6 +41,7 @@ export function generateDispatchPlans(
 
     const routeRisk = calculatePolylineRisk(supplier.location, shelter.location, hazardPolygons);
     const assignedSegments = segments.filter((seg) => !seg.isBlocked).map((seg) => seg.id);
+    if (!vehicle) continue;
 
     const planId = `plan-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
     const needsApproval = routeRisk > 0.5 || item.requiredQty > 1000;

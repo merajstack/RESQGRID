@@ -13,7 +13,7 @@ function getStorage(): Storage | null {
     if (typeof localStorage !== 'undefined') {
       return localStorage;
     }
-  } catch (e) {
+  } catch {
     // ignore
   }
   return null;
@@ -29,7 +29,13 @@ export function loadSavedState(): SimulationState {
       return createInitialSimulationState();
     }
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && parsed.version === 1 && Array.isArray(parsed.shelters) && Array.isArray(parsed.suppliers)) {
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      parsed.version === 1 &&
+      Array.isArray(parsed.shelters) &&
+      Array.isArray(parsed.suppliers)
+    ) {
       return parsed as SimulationState;
     }
     console.warn('Corrupt or outdated localStorage payload detected. Resetting to simulator seed.');
@@ -60,7 +66,7 @@ export function clearSavedState(): SimulationState {
     if (store) {
       store.removeItem(STORAGE_KEY);
     }
-  } catch (err) {
+  } catch {
     // ignore
   }
   return createInitialSimulationState();

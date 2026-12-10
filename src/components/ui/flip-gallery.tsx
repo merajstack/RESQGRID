@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { Flip } from "gsap/Flip";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 gsap.registerPlugin(Flip, useGSAP);
 
@@ -21,15 +21,15 @@ type Props = {
 const RING = 2 * Math.PI * 15; // the autoplay ring's circumference (radius 15 in a 36 box)
 
 const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * A product/disaster gallery: one large viewer beside big thumbnails of every other picture, no slot ever empty.
  * Picking a thumbnail (or Next, Prev, or the autoplay) swaps the two with GSAP Flip.
  */
-export function FlipGallery({ items, interval = 4.5, duration = 0.9, className = "" }: Props) {
+export function FlipGallery({ items, interval = 4.5, duration = 0.9, className = '' }: Props) {
   const root = useRef<HTMLElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const caption = useRef<HTMLDivElement>(null);
@@ -44,8 +44,10 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
   const { active, slots } = view;
 
   const placeOf = (i: number, v: typeof view) =>
-    root.current?.querySelector<HTMLElement>(i === v.active ? "[data-viewer]" : `[data-slot="${v.slots.indexOf(i)}"]`) ?? null;
-  const frames = () => gsap.utils.toArray<HTMLElement>("[data-frame]", root.current);
+    root.current?.querySelector<HTMLElement>(
+      i === v.active ? '[data-viewer]' : `[data-slot="${v.slots.indexOf(i)}"]`
+    ) ?? null;
+  const frames = () => gsap.utils.toArray<HTMLElement>('[data-frame]', root.current);
 
   // Put every picture straight onto its place (first paint, resizes).
   const settle = useCallback(() => {
@@ -60,7 +62,7 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
 
   useEffect(() => {
     settle();
-    if (typeof ResizeObserver === "undefined" || !root.current) return;
+    if (typeof ResizeObserver === 'undefined' || !root.current) return;
     const ro = new ResizeObserver(settle);
     ro.observe(root.current);
     return () => ro.disconnect();
@@ -74,7 +76,7 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
       if (to === active || busy.current) return;
       setView((v) => ({ active: to, slots: v.slots.map((s) => (s === to ? v.active : s)) }));
     },
-    [active, count],
+    [active, count]
   );
 
   // The swap: the old picture flies into the slot the chosen one left, the chosen one into the viewer, on top.
@@ -90,16 +92,18 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
     }
     const fromTarget = placeOf(from, view);
     const activeTarget = placeOf(view.active, view);
-    if (!fromTarget || !activeTarget || !fs[from] || !fs[view.active]) return;
+    const fromFrame = fs[from];
+    const activeFrame = fs[view.active];
+    if (!fromTarget || !activeTarget || !fromFrame || !activeFrame) return;
 
     busy.current = true;
-    gsap.set(fs[view.active], { zIndex: 3 });
-    gsap.set(fs[from], { zIndex: 2 });
-    Flip.fit(fs[from], fromTarget, { scale: false, duration, ease: "power3.inOut" });
-    Flip.fit(fs[view.active], activeTarget, {
+    gsap.set(activeFrame, { zIndex: 3 });
+    gsap.set(fromFrame, { zIndex: 2 });
+    Flip.fit(fromFrame, fromTarget, { scale: false, duration, ease: 'power3.inOut' });
+    Flip.fit(activeFrame, activeTarget, {
       scale: false,
       duration,
-      ease: "power3.inOut",
+      ease: 'power3.inOut',
       onComplete: () => {
         busy.current = false;
         gsap.set(fs, { zIndex: 1 });
@@ -109,9 +113,21 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
     words.current?.kill();
     words.current = gsap
       .timeline()
-      .to(lines, { yPercent: -50, opacity: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 })
+      .to(lines, { yPercent: -50, opacity: 0, duration: 0.25, ease: 'power2.in', stagger: 0.03 })
       .add(() => setLabel(view.active))
-      .fromTo(lines, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.06, immediateRender: false }, "+=0.15");
+      .fromTo(
+        lines,
+        { yPercent: 60, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          stagger: 0.06,
+          immediateRender: false,
+        },
+        '+=0.15'
+      );
   }, [view, duration, settle]);
 
   // Autoplay: the ring fills over the interval, then the next picture comes in.
@@ -131,10 +147,10 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
         {
           strokeDashoffset: 0,
           duration: interval,
-          ease: "none",
+          ease: 'none',
           delay: started.current ? duration * 0.6 : 0,
           onComplete: () => show(active + 1),
-        },
+        }
       );
       started.current = true;
       if (paused.current.hover || paused.current.away) timer.current.pause();
@@ -142,7 +158,7 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
         timer.current?.kill();
       };
     },
-    { dependencies: [active, interval, show], revertOnUpdate: true },
+    { dependencies: [active, interval, show], revertOnUpdate: true }
   );
 
   const hold = () => {
@@ -153,8 +169,9 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
 
   useEffect(() => {
     const el = root.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(([e]) => {
+      if (!e) return;
       paused.current.away = !e.isIntersecting;
       hold();
     });
@@ -164,14 +181,16 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
 
   // A hovered thumbnail's picture eases in a touch.
   const nudge = (slot: number, on: boolean) => {
-    const img = frames()[slots[slot]]?.firstElementChild;
-    if (img) gsap.to(img, { scale: on ? 1.06 : 1, duration: 0.7, ease: "power3.out" });
+    const targetIdx = slots[slot];
+    if (targetIdx === undefined) return;
+    const img = frames()[targetIdx]?.firstElementChild;
+    if (img) gsap.to(img, { scale: on ? 1.06 : 1, duration: 0.7, ease: 'power3.out' });
   };
 
   const it = items[label] ?? items[0];
-  const pad = (v: number) => String(v).padStart(2, "0");
+  const pad = (v: number) => String(v).padStart(2, '0');
   const ctrl =
-    "px-3 py-1.5 rounded-lg bg-[#34d399] text-[#052e16] font-semibold transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer";
+    'px-3 py-1.5 rounded-lg bg-[#34d399] text-[#052e16] font-semibold transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer';
 
   return (
     <section
@@ -185,20 +204,41 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
       className={`relative grid gap-3 lg:grid-cols-[minmax(0,1fr)_calc(56svh_*_0.725_+_1.2vw)] lg:gap-0 ${className}`}
     >
       {/* Main Viewer */}
-      <div data-viewer className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-emerald-100 sm:aspect-[4/3] lg:aspect-auto lg:h-[56svh]">
+      <div
+        data-viewer
+        className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-emerald-100 sm:aspect-[4/3] lg:aspect-auto lg:h-[56svh]"
+      >
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-[linear-gradient(to_top,rgb(0_0_0/0.65),rgb(0_0_0/0)_50%)] p-[clamp(16px,2vw,28px)] text-white">
           <div className="flex items-end justify-between gap-6">
             <div ref={caption} className="min-w-0 overflow-hidden">
-              <p className="text-[clamp(1.35rem,2.2vw,2.1rem)] leading-[1.08] font-semibold tracking-[-0.02em]">{it.title}</p>
-              {it.note && <p className="mt-1.5 text-[13px] leading-5 text-white/85">{it.note}</p>}
+              <p className="text-[clamp(1.35rem,2.2vw,2.1rem)] leading-[1.08] font-semibold tracking-[-0.02em]">
+                {it?.title ?? ''}
+              </p>
+              {it?.note && <p className="mt-1.5 text-[13px] leading-5 text-white/85">{it.note}</p>}
             </div>
             <div className="pointer-events-auto flex shrink-0 items-center gap-3 text-[13px] leading-5">
-              <button type="button" onClick={() => show(active - 1)} className={`${ctrl} lg:hidden`}>
+              <button
+                type="button"
+                onClick={() => show(active - 1)}
+                className={`${ctrl} lg:hidden`}
+              >
                 Prev
               </button>
               <div className="relative grid size-11 place-items-center">
-                <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-                  <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
+                <svg
+                  viewBox="0 0 36 36"
+                  className="absolute inset-0 size-full -rotate-90"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeOpacity="0.3"
+                    strokeWidth="1.5"
+                  />
                   <circle
                     ref={ring}
                     cx="18"
@@ -216,7 +256,11 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
                   {pad(active + 1)}
                 </span>
               </div>
-              <button type="button" onClick={() => show(active + 1)} className={`${ctrl} lg:hidden`}>
+              <button
+                type="button"
+                onClick={() => show(active + 1)}
+                className={`${ctrl} lg:hidden`}
+              >
                 Next
               </button>
             </div>
@@ -251,7 +295,7 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
                 onClick={() => show(i)}
                 onPointerEnter={() => nudge(k, true)}
                 onPointerLeave={() => nudge(k, false)}
-                aria-label={`Show ${items[i].title}`}
+                aria-label={`Show ${items[i]?.title ?? 'slide'}`}
                 className="relative block aspect-square w-full rounded-xl overflow-hidden bg-emerald-100 outline-offset-2 focus-visible:outline-2 focus-visible:outline-emerald-600 cursor-pointer lg:aspect-auto lg:h-full"
               />
             </li>
@@ -262,8 +306,20 @@ export function FlipGallery({ items, interval = 4.5, duration = 0.9, className =
       {/* Floating Flip frames */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {items.map((t, i) => (
-          <div key={t.src + i} data-frame className="absolute top-0 left-0 z-[1] overflow-hidden rounded-xl">
-            <img src={t.src} alt="" className="size-full object-cover" />
+          <div
+            key={t.src + i}
+            data-frame
+            className="absolute top-0 left-0 z-[1] overflow-hidden rounded-xl"
+          >
+            <img
+              src={t.src}
+              alt=""
+              width={1080}
+              height={720}
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover"
+            />
           </div>
         ))}
       </div>

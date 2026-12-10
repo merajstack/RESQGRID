@@ -3,7 +3,7 @@
 import { ReliefEvent, EventType } from './types';
 
 /** Create a new immutable relief event. */
-export function createEvent(type: EventType, payload: Record<string, any>): ReliefEvent {
+export function createEvent(type: EventType, payload: Record<string, unknown>): ReliefEvent {
   return {
     id: `evt-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     type,

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { DispatchPlan } from '../lib/types';
-import { ShieldAlert, Globe, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Globe } from 'lucide-react';
 
 interface DecisionCardsProps {
   dispatchPlans: DispatchPlan[];
@@ -25,11 +25,19 @@ export const DecisionCards: React.FC<DecisionCardsProps> = ({ dispatchPlans }) =
   };
 
   return (
-    <section aria-labelledby="decisions-heading" className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm">
+    <section
+      id="autonomous-relief-orders"
+      aria-labelledby="decisions-heading"
+      className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 id="decisions-heading" className="text-lg font-bold text-slate-900">AI Decision Cards & Driver Messaging</h2>
-          <p className="text-xs text-[var(--text-muted)]">Plain-language rationale, risk/time tradeoffs, and multi-language driver instructions</p>
+          <h2 id="decisions-heading" className="text-lg font-bold text-slate-900">
+            Autonomous Relief Orders &amp; Deliveries
+          </h2>
+          <p className="text-xs text-[var(--text-muted)]">
+            Plain-language rationale, risk/time tradeoffs, and multi-language driver instructions
+          </p>
         </div>
 
         {/* Language Switcher */}
@@ -63,19 +71,27 @@ export const DecisionCards: React.FC<DecisionCardsProps> = ({ dispatchPlans }) =
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {activePlans.map((plan) => (
-            <div key={plan.id} className="bg-emerald-50/50 border border-emerald-200 rounded-xl p-5 space-y-4 shadow-xs">
+            <div
+              key={plan.id}
+              className="bg-emerald-50/50 border border-emerald-200 rounded-xl p-5 space-y-4 shadow-xs"
+            >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono text-emerald-800 font-bold">{plan.id}</span>
-                <span className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full ${plan.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>
+                <span
+                  className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full ${plan.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}
+                >
                   {plan.status}
                 </span>
               </div>
 
               {/* Rationale */}
               <div className="space-y-1">
-                <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-wider">AI Rationale</h3>
+                <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                  AI Rationale
+                </h3>
                 <p className="text-xs text-slate-900 leading-relaxed">
-                  Selected optimal transit path minimizing Godavari inundation risk. Cargo allocated: {plan.quantity}kg {plan.supplyType}.
+                  Selected optimal transit path minimizing Godavari inundation risk. Cargo
+                  allocated: {plan.quantity}kg {plan.supplyType}.
                 </p>
               </div>
 
@@ -83,7 +99,9 @@ export const DecisionCards: React.FC<DecisionCardsProps> = ({ dispatchPlans }) =
               <div className="grid grid-cols-2 gap-3 pt-2 border-t border-emerald-200 text-xs font-mono">
                 <div>
                   <span className="text-[var(--text-muted)] block">Route Risk Score</span>
-                  <span className={`font-bold ${plan.maxRouteRisk > 0.5 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                  <span
+                    className={`font-bold ${plan.maxRouteRisk > 0.5 ? 'text-rose-700' : 'text-emerald-700'}`}
+                  >
                     {plan.maxRouteRisk.toFixed(2)}
                   </span>
                 </div>
@@ -95,7 +113,9 @@ export const DecisionCards: React.FC<DecisionCardsProps> = ({ dispatchPlans }) =
 
               {/* Driver Instruction Message */}
               <div className="p-3 bg-white border border-emerald-200 rounded-xl text-xs space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-emerald-800 block">Driver Instructions ({lang.toUpperCase()}):</span>
+                <span className="text-[10px] font-mono font-semibold text-emerald-800 block">
+                  Driver Instructions ({lang.toUpperCase()}):
+                </span>
                 <p className="text-slate-800 font-medium">{getTranslatedMessage(plan)}</p>
               </div>
             </div>

@@ -1,0 +1,213 @@
+/** Deterministic scenario fixtures for the Bhadrachalam Godavari flood emergency. */
+
+import { Polygon, Priority, RoadSegment, Shelter, Supplier, SupplyType, Vehicle } from '../types';
+
+export const GODAVARI_SUPPLIERS: Supplier[] = [
+  {
+    id: 'sup-1',
+    name: 'Bhadrachalam Central Depot',
+    location: { lat: 17.6684, lng: 80.8936 },
+    inventory: {
+      [SupplyType.MEDICAL]: 5000,
+      [SupplyType.WATER]: 20000,
+      [SupplyType.FOOD]: 15000,
+      [SupplyType.SHELTER]: 1000,
+    },
+    capacity: 50000,
+    active: true,
+  },
+  {
+    id: 'sup-2',
+    name: 'Kothagudem Logistics Hub',
+    location: { lat: 17.5562, lng: 80.6225 },
+    inventory: {
+      [SupplyType.MEDICAL]: 3000,
+      [SupplyType.WATER]: 15000,
+      [SupplyType.FOOD]: 10000,
+      [SupplyType.SHELTER]: 800,
+    },
+    capacity: 40000,
+    active: true,
+  },
+  {
+    id: 'sup-3',
+    name: 'Palwancha Relief Annex',
+    location: { lat: 17.6015, lng: 80.7182 },
+    inventory: {
+      [SupplyType.MEDICAL]: 2000,
+      [SupplyType.WATER]: 10000,
+      [SupplyType.FOOD]: 8000,
+      [SupplyType.SHELTER]: 500,
+    },
+    capacity: 25000,
+    active: true,
+  },
+];
+
+export const GODAVARI_SHELTERS: Shelter[] = [
+  {
+    id: 'shelter-1',
+    name: 'Sarapaka High School Relief Camp',
+    location: { lat: 17.6432, lng: 80.8521 },
+    peopleCount: 450,
+    needs: {
+      [SupplyType.MEDICAL]: 120,
+      [SupplyType.WATER]: 1500,
+      [SupplyType.FOOD]: 900,
+      [SupplyType.SHELTER]: 50,
+    },
+    priority: Priority.CRITICAL,
+    status: 'PENDING',
+  },
+  {
+    id: 'shelter-2',
+    name: 'Burgampadu Community Hall',
+    location: { lat: 17.6891, lng: 80.9102 },
+    peopleCount: 300,
+    needs: {
+      [SupplyType.MEDICAL]: 80,
+      [SupplyType.WATER]: 1000,
+      [SupplyType.FOOD]: 600,
+      [SupplyType.SHELTER]: 30,
+    },
+    priority: Priority.HIGH,
+    status: 'PENDING',
+  },
+  {
+    id: 'shelter-3',
+    name: 'Venkatapuram Panchayat Center',
+    location: { lat: 17.7215, lng: 80.9543 },
+    peopleCount: 600,
+    needs: {
+      [SupplyType.MEDICAL]: 200,
+      [SupplyType.WATER]: 2500,
+      [SupplyType.FOOD]: 1200,
+      [SupplyType.SHELTER]: 80,
+    },
+    priority: Priority.CRITICAL,
+    status: 'PENDING',
+  },
+  {
+    id: 'shelter-4',
+    name: 'Kunavaram Lowland Safe Zone',
+    location: { lat: 17.5841, lng: 81.2312 },
+    peopleCount: 250,
+    needs: {
+      [SupplyType.MEDICAL]: 50,
+      [SupplyType.WATER]: 800,
+      [SupplyType.FOOD]: 500,
+      [SupplyType.SHELTER]: 20,
+    },
+    priority: Priority.MEDIUM,
+    status: 'PENDING',
+  },
+];
+
+export const GODAVARI_VEHICLES: Vehicle[] = [
+  {
+    id: 'veh-1',
+    name: 'AeroSwarm Drone 01',
+    type: 'DRONE',
+    location: { lat: 17.6684, lng: 80.8936 },
+    capacityKg: 120,
+    currentLoadKg: 0,
+    status: 'IDLE',
+  },
+  {
+    id: 'veh-2',
+    name: 'AeroSwarm Drone 02',
+    type: 'DRONE',
+    location: { lat: 17.6684, lng: 80.8936 },
+    capacityKg: 120,
+    currentLoadKg: 0,
+    status: 'IDLE',
+  },
+  {
+    id: 'veh-3',
+    name: 'HydroRescue Boat Alpha',
+    type: 'BOAT',
+    location: { lat: 17.665, lng: 80.89 },
+    capacityKg: 1500,
+    currentLoadKg: 0,
+    status: 'IDLE',
+  },
+  {
+    id: 'veh-4',
+    name: 'HydroRescue Boat Beta',
+    type: 'BOAT',
+    location: { lat: 17.5562, lng: 80.6225 },
+    capacityKg: 1500,
+    currentLoadKg: 0,
+    status: 'IDLE',
+  },
+  {
+    id: 'veh-5',
+    name: 'Swarm Heavy Truck 01',
+    type: 'TRUCK',
+    location: { lat: 17.5562, lng: 80.6225 },
+    capacityKg: 5000,
+    currentLoadKg: 0,
+    status: 'IDLE',
+  },
+];
+
+export const GODAVARI_SEGMENTS: RoadSegment[] = [
+  {
+    id: 'seg-1',
+    name: 'Godavari Bridge Approach (NH 30)',
+    start: { lat: 17.6684, lng: 80.8936 },
+    end: { lat: 17.6432, lng: 80.8521 },
+    elevation: 38.5,
+    riverProximity: 0.2,
+    baseRisk: 0.3,
+    currentRisk: 0.3,
+    isBlocked: false,
+  },
+  {
+    id: 'seg-2',
+    name: 'Burgampadu Riverside Link',
+    start: { lat: 17.6432, lng: 80.8521 },
+    end: { lat: 17.6891, lng: 80.9102 },
+    elevation: 36.2,
+    riverProximity: 0.1,
+    baseRisk: 0.6,
+    currentRisk: 0.6,
+    isBlocked: false,
+  },
+  {
+    id: 'seg-3',
+    name: 'Venkatapuram High Road',
+    start: { lat: 17.6891, lng: 80.9102 },
+    end: { lat: 17.7215, lng: 80.9543 },
+    elevation: 45.0,
+    riverProximity: 1.5,
+    baseRisk: 0.15,
+    currentRisk: 0.15,
+    isBlocked: false,
+  },
+  {
+    id: 'seg-4',
+    name: 'Kunavaram Submerged Route',
+    start: { lat: 17.6015, lng: 80.7182 },
+    end: { lat: 17.5841, lng: 81.2312 },
+    elevation: 34.1,
+    riverProximity: 0.05,
+    baseRisk: 0.8,
+    currentRisk: 0.8,
+    isBlocked: false,
+  },
+];
+
+export const GODAVARI_HAZARD_POLYGONS: Polygon[] = [
+  {
+    id: 'poly-1',
+    name: 'Godavari Overflow Zone A',
+    riskLevel: 0.85,
+    points: [
+      { lat: 17.67, lng: 80.88 },
+      { lat: 17.65, lng: 80.86 },
+      { lat: 17.63, lng: 80.89 },
+      { lat: 17.66, lng: 80.91 },
+    ],
+  },
+];

@@ -26,11 +26,18 @@ export const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ approvalQueue, onA
   };
 
   return (
-    <section ref={containerRef} aria-labelledby="approval-heading" className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm">
+    <section
+      id="specialised-ai-agents"
+      ref={containerRef}
+      aria-labelledby="approval-heading"
+      className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-5 h-5 text-amber-600" />
-          <h2 id="approval-heading" className="text-lg font-bold text-slate-900">Auditor Safety Gate & Approval Queue</h2>
+          <h2 id="approval-heading" className="text-lg font-bold text-slate-900">
+            Specialised AI Agent Network — Auditor Safety Gate
+          </h2>
         </div>
         <span className="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
           {approvalQueue.length} Pending Review
@@ -42,9 +49,16 @@ export const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ approvalQueue, onA
           Approval queue is empty. All high-risk routes have been audited or cleared.
         </div>
       ) : (
-        <div className="space-y-4" role="region" aria-label="List of pending high-risk dispatch plans requiring approval">
+        <div
+          className="space-y-4"
+          role="region"
+          aria-label="List of pending high-risk dispatch plans requiring approval"
+        >
           {approvalQueue.map((plan) => (
-            <div key={plan.id} className="p-5 bg-emerald-50/50 border border-amber-300 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div
+              key={plan.id}
+              className="p-5 bg-emerald-50/50 border border-amber-300 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4"
+            >
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs text-amber-800 font-bold">{plan.id}</span>
@@ -53,7 +67,12 @@ export const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ approvalQueue, onA
                   </span>
                 </div>
                 <p className="text-xs text-slate-700">
-                  Cargo: <strong className="text-slate-900">{plan.quantity}kg {plan.supplyType}</strong> destined for shelter <span className="font-mono font-semibold text-emerald-800">{plan.shelterId}</span>
+                  Cargo:{' '}
+                  <strong className="text-slate-900">
+                    {plan.quantity}kg {plan.supplyType}
+                  </strong>{' '}
+                  destined for shelter{' '}
+                  <span className="font-mono font-semibold text-emerald-800">{plan.shelterId}</span>
                 </p>
               </div>
 

@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { EventType, ReliefEvent, SimulationState, DispatchPlan } from '../lib/types';
+import { SwarmBriefingData, ServiceSource } from '../lib/apiContract';
 import { X, Zap, AlertTriangle, CheckCircle2, ShieldAlert, Truck, Activity } from 'lucide-react';
 
 interface SwarmAnalysisModalProps {
@@ -9,9 +10,16 @@ interface SwarmAnalysisModalProps {
   onClose: () => void;
   events: ReliefEvent[];
   state: SimulationState;
+  briefing?: (SwarmBriefingData & { source: ServiceSource }) | null;
 }
 
-export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({ isOpen, onClose, events, state }) => {
+export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({
+  isOpen,
+  onClose,
+  events,
+  state,
+  briefing,
+}) => {
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -42,17 +50,18 @@ export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({ isOpen, 
   const criticalShelters = state.shelters.filter((s) => s.priority === 'CRITICAL');
 
   return (
-    <div
-      role="presentation"
-      onClick={onClose}
-      className="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto">
+      <button
+        type="button"
+        aria-label="Close modal backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-950/75 backdrop-blur-xs cursor-default"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="swarm-modal-title"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl bg-white border-2 border-emerald-300 rounded-2xl shadow-2xl overflow-hidden my-auto"
+        className="relative z-10 w-full max-w-3xl bg-white border-2 border-emerald-300 rounded-2xl shadow-2xl overflow-hidden my-auto"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-emerald-50 border-b border-emerald-200">
@@ -89,13 +98,41 @@ export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({ isOpen, 
               <span>Important Swarm Findings</span>
             </div>
             <p className="text-xs leading-relaxed">
-              Evaluated <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">{hazardEvents.length} road corridors</mark> at{' '}
-              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">{state.rainfallMm} mm rainfall</mark> and{' '}
-              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">{state.riverLevelM.toFixed(1)} m river level</mark>. Detected{' '}
-              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">{highRiskSegments.length} high-risk segments</mark>{' '}
+              Evaluated{' '}
+              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">
+                {hazardEvents.length} road corridors
+              </mark>{' '}
+              at{' '}
+              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">
+                {state.rainfallMm} mm rainfall
+              </mark>{' '}
+              and{' '}
+              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">
+                {state.riverLevelM.toFixed(1)} m river level
+              </mark>
+              . Detected{' '}
+              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">
+                {highRiskSegments.length} high-risk segments
+              </mark>{' '}
               ({blockedSegments.length} blocked) and prioritized{' '}
-              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">{criticalShelters.length} CRITICAL shelters</mark>.
+              <mark className="bg-yellow-300 text-yellow-950 font-bold px-1.5 py-0.5 rounded">
+                {criticalShelters.length} CRITICAL shelters
+              </mark>
+              .
             </p>
+            {briefing && (
+              <div className="pt-2 mt-2 border-t border-yellow-300 text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <strong className="text-yellow-950">
+                    AI Swarm Briefing: {briefing.headline}
+                  </strong>
+                  <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-yellow-300 text-yellow-950 font-bold">
+                    source: {briefing.source}
+                  </span>
+                </div>
+                <p className="text-yellow-900">Action: {briefing.recommendedAction}</p>
+              </div>
+            )}
           </div>
 
           {/* Summary KPI Row */}
@@ -106,7 +143,9 @@ export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({ isOpen, 
             </div>
             <div className="p-3 rounded-xl bg-yellow-50 border border-yellow-300">
               <span className="text-yellow-900 font-medium block">High-Risk Routes</span>
-              <strong className="text-lg font-mono text-yellow-950">{highRiskSegments.length}</strong>
+              <strong className="text-lg font-mono text-yellow-950">
+                {highRiskSegments.length}
+              </strong>
             </div>
             <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
               <span className="text-slate-600 block">Auto-Approved</span>
@@ -127,7 +166,8 @@ export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({ isOpen, 
 
             {proposedPlans.length === 0 ? (
               <div className="p-4 rounded-xl bg-yellow-50 border border-yellow-300 text-yellow-950 text-xs">
-                No new dispatch plans were generated (all available vehicles may already be assigned or pending audit).
+                No new dispatch plans were generated (all available vehicles may already be assigned
+                or pending audit).
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -159,7 +199,8 @@ export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({ isOpen, 
                       <mark className="bg-yellow-200 text-yellow-950 font-semibold px-1 rounded">
                         {plan.quantity}kg {plan.supplyType}
                       </mark>{' '}
-                      to <strong className="font-mono">{plan.shelterId}</strong> from <strong className="font-mono">{plan.supplierId}</strong>.
+                      to <strong className="font-mono">{plan.shelterId}</strong> from{' '}
+                      <strong className="font-mono">{plan.supplierId}</strong>.
                     </p>
                     <p className="text-[11px] opacity-90">Auditor Note: {auditReason}</p>
                   </div>
@@ -176,9 +217,14 @@ export const SwarmAnalysisModal: React.FC<SwarmAnalysisModalProps> = ({ isOpen, 
             </h3>
             <div className="bg-slate-50 border border-emerald-200 rounded-xl p-3 max-h-48 overflow-y-auto space-y-2 font-mono text-[11px]">
               {events.map((ev) => (
-                <div key={ev.id} className="p-2 bg-white border border-emerald-100 rounded-lg flex flex-wrap items-center justify-between gap-2">
+                <div
+                  key={ev.id}
+                  className="p-2 bg-white border border-emerald-100 rounded-lg flex flex-wrap items-center justify-between gap-2"
+                >
                   <span className="font-bold text-emerald-800">{ev.type}</span>
-                  <span className="text-slate-600 truncate max-w-md">{JSON.stringify(ev.payload)}</span>
+                  <span className="text-slate-600 truncate max-w-md">
+                    {JSON.stringify(ev.payload)}
+                  </span>
                 </div>
               ))}
             </div>

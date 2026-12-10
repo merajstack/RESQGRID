@@ -13,11 +13,36 @@ type MapStatus = 'loading' | 'ready' | 'fallback';
 
 const DEFAULT_CENTER = { lat: 17.655, lng: 80.89 };
 
+interface GoogleMapOverlay {
+  setMap: (map: unknown | null) => void;
+}
+
+interface GoogleMapsNamespace {
+  Map?: new (el: HTMLElement, opts: Record<string, unknown>) => unknown;
+  InfoWindow?: new () => {
+    setContent: (html: string) => void;
+    open: (opts: { anchor: unknown; map: unknown }) => void;
+  };
+  Polygon?: new (opts: Record<string, unknown>) => GoogleMapOverlay;
+  Polyline?: new (opts: Record<string, unknown>) => GoogleMapOverlay;
+  Marker?: new (opts: Record<string, unknown>) => GoogleMapOverlay & {
+    addListener: (event: string, cb: () => void) => void;
+  };
+  SymbolPath?: { CIRCLE: unknown; FORWARD_CLOSED_ARROW: unknown };
+}
+
+function getGoogleMaps(): GoogleMapsNamespace | undefined {
+  return (window as unknown as { google?: { maps?: GoogleMapsNamespace } }).google?.maps;
+}
+
 export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapInstanceRef = useRef<any>(null);
-  const overlaysRef = useRef<any[]>([]);
-  const infoWindowRef = useRef<any>(null);
+  const mapInstanceRef = useRef<unknown>(null);
+  const overlaysRef = useRef<GoogleMapOverlay[]>([]);
+  const infoWindowRef = useRef<{
+    setContent: (html: string) => void;
+    open: (opts: { anchor: unknown; map: unknown }) => void;
+  } | null>(null);
   const [mapStatus, setMapStatus] = useState<MapStatus>('loading');
 
   // Load Google Maps script once on mount
@@ -34,7 +59,7 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
 
     loadGoogleMapsScript(handleAuthFailure)
       .then(() => {
-        if (!cancelled && (window as any).google?.maps) {
+        if (!cancelled && getGoogleMaps()) {
           setMapStatus('ready');
         } else if (!cancelled) {
           setMapStatus('fallback');
@@ -58,9 +83,8 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
       return;
     }
 
-    const gmaps = (window as any).google?.maps;
+    const gmaps = getGoogleMaps();
     if (!gmaps?.Map) {
-      setMapStatus('fallback');
       return;
     }
 
@@ -77,7 +101,9 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
     });
 
     mapInstanceRef.current = map;
-    infoWindowRef.current = new gmaps.InfoWindow();
+    if (gmaps.InfoWindow) {
+      infoWindowRef.current = new gmaps.InfoWindow();
+    }
   }, [mapStatus]);
 
   // Sync markers, routes, and hazard polygons whenever state updates
@@ -86,9 +112,9 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
       return;
     }
 
-    const gmaps = (window as any).google?.maps;
+    const gmaps = getGoogleMaps();
     const map = mapInstanceRef.current;
-    if (!gmaps) return;
+    if (!gmaps || !map || !gmaps.Polygon || !gmaps.Polyline || !gmaps.Marker) return;
 
     // Clear previous overlays
     for (const overlay of overlaysRef.current) {
@@ -96,7 +122,7 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
     }
     overlaysRef.current = [];
 
-    const openInfo = (anchor: any, html: string) => {
+    const openInfo = (anchor: unknown, html: string) => {
       if (!infoWindowRef.current) return;
       infoWindowRef.current.setContent(html);
       infoWindowRef.current.open({ anchor, map });
@@ -119,7 +145,7 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
     // Road segments
     for (const seg of state.segments) {
       const color = seg.isBlocked ? '#ef4444' : seg.currentRisk > 0.5 ? '#f59e0b' : '#10b981';
-      const lineOptions: Record<string, any> = {
+      const lineOptions: Record<string, unknown> = {
         path: [seg.start, seg.end],
         geodesic: true,
         strokeColor: color,
@@ -222,14 +248,24 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
   }, [mapStatus, state]);
 
   return (
-    <section aria-labelledby="map-section-heading" className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm">
+    <section
+      id="safe-delivery-routes"
+      aria-labelledby="map-section-heading"
+      className="bg-[var(--bg-surface)] border border-emerald-200 rounded-2xl p-6 space-y-6 shadow-sm"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="map-section-heading" className="text-lg font-bold text-slate-900">Godavari Basin Sector Map & Telemetry</h2>
-          <p className="text-xs text-[var(--text-muted)]">Real-time geospatial hazard zones, active vehicle telemetry, and route alternatives</p>
+          <h2 id="map-section-heading" className="text-lg font-bold text-slate-900">
+            Safe Delivery Routes — Godavari Basin Sector Map
+          </h2>
+          <p className="text-xs text-[var(--text-muted)]">
+            Real-time geospatial hazard zones, active vehicle telemetry, and route alternatives
+          </p>
         </div>
         <span className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
-          {mapStatus === 'ready' ? 'Google Maps Live · Satellite Hybrid' : 'GIS Active · Godavari Basin'}
+          {mapStatus === 'ready'
+            ? 'Google Maps Live · Satellite Hybrid'
+            : 'GIS Active · Godavari Basin'}
         </span>
       </div>
 
@@ -246,8 +282,18 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
             <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#06b6d4_1px,transparent_1px)] [background-size:28px_28px]" />
 
             {/* River & Routes SVG */}
-            <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M 40 120 Q 320 280 640 180 T 1100 320" fill="none" stroke="#0284c7" strokeWidth="6" opacity="0.7" />
+            <svg
+              className="absolute inset-0 w-full h-full"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M 40 120 Q 320 280 640 180 T 1100 320"
+                fill="none"
+                stroke="#0284c7"
+                strokeWidth="6"
+                opacity="0.7"
+              />
               {state.segments.map((seg, idx) => (
                 <line
                   key={seg.id}
@@ -265,17 +311,27 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
             {/* Shelters & Vehicles */}
             <div className="absolute inset-0 p-6 flex flex-wrap items-around justify-around">
               {state.shelters.map((sh, idx) => (
-                <div key={sh.id} className="absolute bg-slate-900/90 border border-slate-700 p-2.5 rounded-lg shadow flex items-center gap-2" style={{ top: `${15 + idx * 20}%`, left: `${10 + idx * 24}%` }}>
+                <div
+                  key={sh.id}
+                  className="absolute bg-slate-900/90 border border-slate-700 p-2.5 rounded-lg shadow flex items-center gap-2"
+                  style={{ top: `${15 + idx * 20}%`, left: `${10 + idx * 24}%` }}
+                >
                   <MapPin className="w-4 h-4 text-rose-500" />
                   <div>
                     <div className="text-xs font-bold text-white">{sh.name}</div>
-                    <div className="text-[10px] text-slate-400">Needs: {Object.values(sh.needs).reduce((a, b) => a + b, 0)}kg</div>
+                    <div className="text-[10px] text-slate-400">
+                      Needs: {Object.values(sh.needs).reduce((a, b) => a + b, 0)}kg
+                    </div>
                   </div>
                 </div>
               ))}
 
               {state.vehicles.map((v, idx) => (
-                <div key={v.id} className="absolute bg-slate-900/90 border border-cyan-700 p-2 rounded-lg shadow flex items-center gap-2" style={{ bottom: `${15 + idx * 15}%`, right: `${15 + idx * 20}%` }}>
+                <div
+                  key={v.id}
+                  className="absolute bg-slate-900/90 border border-cyan-700 p-2 rounded-lg shadow flex items-center gap-2"
+                  style={{ bottom: `${15 + idx * 15}%`, right: `${15 + idx * 20}%` }}
+                >
                   <Truck className="w-3.5 h-3.5 text-cyan-400" />
                   <div>
                     <div className="text-xs font-bold text-cyan-300">{v.name}</div>
@@ -290,16 +346,28 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
 
       {/* Accessible Data Table Alternative */}
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900">Route Risk & Vehicle Telemetry Data Table</h3>
+        <h3 className="text-sm font-semibold text-slate-900">
+          Route Risk & Vehicle Telemetry Data Table
+        </h3>
         <div className="overflow-x-auto border border-emerald-200 rounded-xl bg-white">
           <table className="w-full text-left text-xs font-mono">
             <thead className="bg-emerald-50 border-b border-emerald-200 text-emerald-950">
               <tr>
-                <th scope="col" className="p-3 font-semibold">Segment / Route ID</th>
-                <th scope="col" className="p-3 font-semibold">Elevation (m)</th>
-                <th scope="col" className="p-3 font-semibold">River Prox. (km)</th>
-                <th scope="col" className="p-3 font-semibold">Risk Score</th>
-                <th scope="col" className="p-3 font-semibold">Status</th>
+                <th scope="col" className="p-3 font-semibold">
+                  Segment / Route ID
+                </th>
+                <th scope="col" className="p-3 font-semibold">
+                  Elevation (m)
+                </th>
+                <th scope="col" className="p-3 font-semibold">
+                  River Prox. (km)
+                </th>
+                <th scope="col" className="p-3 font-semibold">
+                  Risk Score
+                </th>
+                <th scope="col" className="p-3 font-semibold">
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-emerald-100">
@@ -309,7 +377,9 @@ export const MapPanel: React.FC<MapPanelProps> = ({ state }) => {
                   <td className="p-3 tabular-nums text-slate-700">{seg.elevation}m</td>
                   <td className="p-3 tabular-nums text-slate-700">{seg.riverProximity}km</td>
                   <td className="p-3 tabular-nums">
-                    <span className={`px-2 py-0.5 rounded font-semibold ${seg.currentRisk > 0.5 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                    <span
+                      className={`px-2 py-0.5 rounded font-semibold ${seg.currentRisk > 0.5 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}
+                    >
                       {seg.currentRisk.toFixed(2)}
                     </span>
                   </td>

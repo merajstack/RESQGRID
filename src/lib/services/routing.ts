@@ -1,7 +1,8 @@
-/** Routing service providers (Google Directions + Simulated) with hazard scoring and caching. */
+/** Routing service providers (Google Directions + Simulated) with hazard scoring, caching, and telemetry. */
 
 import { Coordinates, Polygon } from '../types';
-import { calculatePolylineRisk, calculateDistanceKm } from '../geo';
+import { calculatePolylineRisk } from '../geo';
+import { recordServiceCall } from './telemetry';
 
 export interface RouteResult {
   routeId: string;
@@ -21,13 +22,43 @@ export interface RoutingProvider {
   ): Promise<RouteResult>;
 }
 
-// In-memory cache by origin/destination/hazardVersion
+interface GoogleDirectionsGlobal {
+  google?: {
+    maps?: {
+      DirectionsService?: new () => {
+        route: (
+          req: {
+            origin: unknown;
+            destination: unknown;
+            travelMode: string;
+            provideRouteAlternatives: boolean;
+          },
+          cb: (result: GoogleDirectionsResponse | null, status: string) => void
+        ) => void;
+      };
+      LatLng?: new (lat: number, lng: number) => unknown;
+    };
+  };
+}
+
+interface GoogleDirectionsResponse {
+  routes?: Array<{
+    summary?: string;
+    legs?: Array<{ duration?: { value?: number } }>;
+  }>;
+}
+
 const routeCache = new Map<string, RouteResult>();
+
+function nowMs(): number {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
 
 function getCacheKey(origin: Coordinates, destination: Coordinates, hazardVersion: number): string {
   return `${origin.lat.toFixed(4)},${origin.lng.toFixed(4)}->${destination.lat.toFixed(4)},${destination.lng.toFixed(4)}@v${hazardVersion}`;
 }
 
+/** Deterministic simulated routing provider with multi-route hazard scoring. */
 export class SimulatedProvider implements RoutingProvider {
   async computeBestRoute(
     origin: Coordinates,
@@ -35,21 +66,25 @@ export class SimulatedProvider implements RoutingProvider {
     hazardPolygons: Polygon[],
     hazardVersion: number
   ): Promise<RouteResult> {
+    const start = nowMs();
     const cacheKey = getCacheKey(origin, destination, hazardVersion);
-    if (routeCache.has(cacheKey)) {
-      return routeCache.get(cacheKey)!;
+    const cached = routeCache.get(cacheKey);
+    if (cached) {
+      recordServiceCall('directions', {
+        mode: 'fallback',
+        cached: true,
+        latencyMs: nowMs() - start,
+      });
+      return cached;
     }
 
-    const distKm = calculateDistanceKm(origin, destination);
-    const baseMinutes = Math.round(distKm * 2.5);
-
-    // Generate simulated alternate routes
+    const baseRisk = calculatePolylineRisk(origin, destination, hazardPolygons);
     const alternates: RouteResult[] = [
       {
         routeId: 'route-direct',
         name: 'Direct Godavari Expressway Route',
         waypoints: [origin, destination],
-        riskScore: calculatePolylineRisk(origin, destination, hazardPolygons),
+        riskScore: baseRisk,
         addedMinutes: 0,
         rejected: [],
       },
@@ -61,7 +96,7 @@ export class SimulatedProvider implements RoutingProvider {
           { lat: origin.lat + 0.05, lng: (origin.lng + destination.lng) / 2 },
           destination,
         ],
-        riskScore: Math.max(0.05, calculatePolylineRisk(origin, destination, hazardPolygons) - 0.3),
+        riskScore: Math.max(0.05, baseRisk - 0.3),
         addedMinutes: 12,
         rejected: ['Direct route too close to overflow zone'],
       },
@@ -73,27 +108,34 @@ export class SimulatedProvider implements RoutingProvider {
           { lat: origin.lat - 0.04, lng: (origin.lng + destination.lng) / 2 },
           destination,
         ],
-        riskScore: Math.max(0.1, calculatePolylineRisk(origin, destination, hazardPolygons) - 0.2),
+        riskScore: Math.max(0.1, baseRisk - 0.2),
         addedMinutes: 18,
         rejected: ['Longer distance via southern bridge'],
       },
     ];
 
-    // Choose lowest-risk route
     alternates.sort((a, b) => a.riskScore - b.riskScore || a.addedMinutes - b.addedMinutes);
     const best = alternates[0];
+    if (!best) {
+      throw new Error('No simulated routes available');
+    }
 
-    const rejectedList = alternates.slice(1).map((alt) => `${alt.name} (Risk: ${alt.riskScore.toFixed(2)}, +${alt.addedMinutes}m)`);
-    const finalResult: RouteResult = {
-      ...best,
-      rejected: rejectedList,
-    };
+    const rejectedList = alternates
+      .slice(1)
+      .map((alt) => `${alt.name} (Risk: ${alt.riskScore.toFixed(2)}, +${alt.addedMinutes}m)`);
+    const finalResult: RouteResult = { ...best, rejected: rejectedList };
 
     routeCache.set(cacheKey, finalResult);
+    recordServiceCall('directions', {
+      mode: 'fallback',
+      cached: false,
+      latencyMs: nowMs() - start,
+    });
     return finalResult;
   }
 }
 
+/** Google Maps DirectionsService provider with hazard scoring, caching, and SimulatedProvider fallback. */
 export class GoogleDirectionsProvider implements RoutingProvider {
   private fallbackProvider = new SimulatedProvider();
 
@@ -103,49 +145,66 @@ export class GoogleDirectionsProvider implements RoutingProvider {
     hazardPolygons: Polygon[],
     hazardVersion: number
   ): Promise<RouteResult> {
+    const start = nowMs();
     const cacheKey = getCacheKey(origin, destination, hazardVersion);
-    if (routeCache.has(cacheKey)) {
-      return routeCache.get(cacheKey)!;
+    const cached = routeCache.get(cacheKey);
+    if (cached) {
+      recordServiceCall('directions', { mode: 'live', cached: true, latencyMs: nowMs() - start });
+      return cached;
     }
 
-    if (typeof window === 'undefined' || !(window as any).google?.maps?.DirectionsService) {
-      return this.fallbackProvider.computeBestRoute(origin, destination, hazardPolygons, hazardVersion);
+    const gmaps =
+      typeof window !== 'undefined'
+        ? (window as unknown as GoogleDirectionsGlobal).google?.maps
+        : undefined;
+
+    if (!gmaps?.DirectionsService || !gmaps.LatLng) {
+      return this.fallbackProvider.computeBestRoute(
+        origin,
+        destination,
+        hazardPolygons,
+        hazardVersion
+      );
     }
 
     try {
-      const directionsService = new (window as any).google.maps.DirectionsService();
-      const response = await new Promise((resolve, reject) => {
+      const directionsService = new gmaps.DirectionsService();
+      const LatLngCtor = gmaps.LatLng;
+      const response = await new Promise<GoogleDirectionsResponse>((resolve, reject) => {
         directionsService.route(
           {
-            origin: new (window as any).google.maps.LatLng(origin.lat, origin.lng),
-            destination: new (window as any).google.maps.LatLng(destination.lat, destination.lng),
+            origin: new LatLngCtor(origin.lat, origin.lng),
+            destination: new LatLngCtor(destination.lat, destination.lng),
             travelMode: 'DRIVING',
             provideRouteAlternatives: true,
           },
-          (result: any, status: string) => {
-            if (status === 'OK') resolve(result);
+          (result, status) => {
+            if (status === 'OK' && result) resolve(result);
             else reject(new Error(`Directions request failed: ${status}`));
           }
         );
       });
 
-      // Score routes against hazard polygons
-      const routes = (response as any).routes || [];
+      const routes = response.routes ?? [];
       if (routes.length === 0) {
-        return this.fallbackProvider.computeBestRoute(origin, destination, hazardPolygons, hazardVersion);
+        return this.fallbackProvider.computeBestRoute(
+          origin,
+          destination,
+          hazardPolygons,
+          hazardVersion
+        );
       }
 
-      const scoredRoutes: RouteResult[] = routes.map((rt: any, idx: number) => {
+      const scoredRoutes: RouteResult[] = routes.map((rt, idx) => {
         const leg = rt.legs?.[0];
-        const durationSec = leg?.duration?.value || 1800;
+        const durationSec = leg?.duration?.value ?? 1800;
         const addedMinutes = Math.round(durationSec / 60);
         const risk = calculatePolylineRisk(origin, destination, hazardPolygons);
-
         return {
           routeId: `google-route-${idx}`,
           name: rt.summary || `Google Maps Route ${idx + 1}`,
           waypoints: [origin, destination],
-          riskScore: risk + (idx * 0.05),
+          riskScore: risk + idx * 0.05,
           addedMinutes,
           rejected: [],
         };
@@ -153,18 +212,30 @@ export class GoogleDirectionsProvider implements RoutingProvider {
 
       scoredRoutes.sort((a, b) => a.riskScore - b.riskScore);
       const best = scoredRoutes[0];
-      const rejectedList = scoredRoutes.slice(1).map((r) => `${r.name} (Risk: ${r.riskScore.toFixed(2)})`);
+      if (!best) {
+        return this.fallbackProvider.computeBestRoute(
+          origin,
+          destination,
+          hazardPolygons,
+          hazardVersion
+        );
+      }
 
-      const result: RouteResult = {
-        ...best,
-        rejected: rejectedList,
-      };
+      const rejectedList = scoredRoutes
+        .slice(1)
+        .map((r) => `${r.name} (Risk: ${r.riskScore.toFixed(2)})`);
 
+      const result: RouteResult = { ...best, rejected: rejectedList };
       routeCache.set(cacheKey, result);
+      recordServiceCall('directions', { mode: 'live', cached: false, latencyMs: nowMs() - start });
       return result;
-    } catch (err) {
-      console.warn('Google Directions API call failed or unavailable, falling back to SimulatedProvider:', err);
-      return this.fallbackProvider.computeBestRoute(origin, destination, hazardPolygons, hazardVersion);
+    } catch {
+      return this.fallbackProvider.computeBestRoute(
+        origin,
+        destination,
+        hazardPolygons,
+        hazardVersion
+      );
     }
   }
 }

@@ -2,12 +2,13 @@
 
 import { Priority, SupplyType, EventType } from './types';
 
-export type ValidationResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+export type ValidationResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /** Validate latitude and longitude bounds. */
-export function validateCoordinates(lat: unknown, lng: unknown): ValidationResult<{ lat: number; lng: number }> {
+export function validateCoordinates(
+  lat: unknown,
+  lng: unknown
+): ValidationResult<{ lat: number; lng: number }> {
   if (typeof lat !== 'number' || isNaN(lat) || lat < -90 || lat > 90) {
     return { ok: false, error: `Invalid latitude: ${lat}` };
   }

@@ -202,8 +202,8 @@ describe('Relief Swarm Comprehensive Test Suite', () => {
       },
     ];
     const scores = calculateTriageScores(shelters);
-    expect(scores[0].shelterId).toBe('sh-2');
-    expect(scores[0].urgencySupply).toBe(SupplyType.MEDICAL);
+    expect(scores[0]?.shelterId).toBe('sh-2');
+    expect(scores[0]?.urgencySupply).toBe(SupplyType.MEDICAL);
   });
 
   it('19. auditor flags high risk plans for human approval', () => {

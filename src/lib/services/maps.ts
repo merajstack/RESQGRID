@@ -1,13 +1,19 @@
-/** Google Maps lazy script loader with NEXT_PUBLIC_GOOGLE_MAPS_API_KEY support and gm_authFailure handling. */
+/** Google Maps lazy script loader with VITE_GOOGLE_MAPS_API_KEY support and gm_authFailure handling. */
 
 let isLoading = false;
 let isLoaded = false;
 const loadCallbacks: (() => void)[] = [];
 
+interface GoogleMapsWindow {
+  google?: { maps?: unknown };
+  gm_authFailure?: () => void;
+  NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?: string;
+}
+
 /** Load Google Maps JavaScript API script once lazily. */
 export function loadGoogleMapsScript(onAuthFailure?: () => void): Promise<void> {
   return new Promise((resolve, reject) => {
-    const win = window as any;
+    const win = window as unknown as GoogleMapsWindow;
     if (isLoaded && win.google && win.google.maps) {
       resolve();
       return;
@@ -21,21 +27,23 @@ export function loadGoogleMapsScript(onAuthFailure?: () => void): Promise<void> 
 
     isLoading = true;
 
-    // Handle gm_authFailure (invalid key, over quota, or billing failure)
     win.gm_authFailure = () => {
-      console.warn('Google Maps authentication failure (gm_authFailure triggered). Switching to simulation provider.');
+      console.warn(
+        'Google Maps authentication failure (gm_authFailure triggered). Switching to simulation provider.'
+      );
       if (onAuthFailure) {
         onAuthFailure();
       }
       window.dispatchEvent(new CustomEvent('gmp-auth-failure'));
     };
 
-    const apiKey = (typeof window !== 'undefined' && win.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) ||
+    const apiKey =
+      (typeof window !== 'undefined' && win.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) ||
       import.meta.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
-      import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
+      import.meta.env.VITE_GOOGLE_MAPS_API_KEY ||
+      '';
 
     if (!apiKey) {
-      console.info('No Google Maps API key provided. Using simulated routing provider.');
       isLoading = false;
       if (onAuthFailure) onAuthFailure();
       window.dispatchEvent(new CustomEvent('gmp-auth-failure'));

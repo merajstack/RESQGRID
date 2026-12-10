@@ -1,16 +1,16 @@
-/** Client-side LLM service wrapper calling /api/gemini. */
+/** Client-side LLM service wrapper calling /api/gemini with telemetry tracking. */
 
-export type GeminiTask = 'parse_request' | 'explain_decision' | 'translate_message' | 'sitrep';
+import { GeminiApiResponse, GeminiTask } from '../apiContract';
+import { recordServiceCall } from './telemetry';
 
-export interface LLMResponse<T = any> {
-  success: boolean;
-  data: T;
-  source: 'gemini' | 'fallback';
-  error?: string;
-}
+export type { GeminiTask, GeminiApiResponse as LLMResponse };
 
 /** Call server-side /api/gemini endpoint with specified task and payload. */
-export async function callGeminiService<T = any>(task: GeminiTask, payload: Record<string, any>): Promise<LLMResponse<T>> {
+export async function callGeminiService<T = unknown>(
+  task: GeminiTask,
+  payload: Record<string, unknown>
+): Promise<GeminiApiResponse<T>> {
+  const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
   try {
     const res = await fetch('/api/gemini', {
       method: 'POST',
@@ -22,20 +22,30 @@ export async function callGeminiService<T = any>(task: GeminiTask, payload: Reco
       throw new Error(`Server returned status ${res.status}`);
     }
 
-    const json = await res.json();
+    const json = (await res.json()) as Partial<GeminiApiResponse<T>>;
+    const source = json.source ?? 'fallback';
+    const latencyMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - start;
+    recordServiceCall('gemini', {
+      mode: source === 'gemini' ? 'live' : 'fallback',
+      cached: false,
+      latencyMs,
+    });
+
     return {
       success: json.success ?? true,
-      data: json.data,
-      source: json.source ?? 'fallback',
-      error: json.error,
+      data: (json.data ?? {}) as T,
+      source,
+      ...(json.error !== undefined ? { error: json.error } : {}),
     };
-  } catch (err: any) {
-    console.warn('Gemini client wrapper fallback triggered due to network error:', err);
+  } catch (err: unknown) {
+    const latencyMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - start;
+    recordServiceCall('gemini', { mode: 'fallback', cached: false, latencyMs });
+    const message = err instanceof Error ? err.message : 'Network error';
     return {
       success: false,
       data: {} as T,
       source: 'fallback',
-      error: err?.message || 'Network error',
+      error: message,
     };
   }
 }

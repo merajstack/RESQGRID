@@ -30,7 +30,9 @@ async function startServer() {
     } else {
       record.count++;
       if (record.count > RATE_LIMIT_MAX) {
-        res.status(429).json({ success: false, error: 'Rate limit exceeded. Please try again later.' });
+        res
+          .status(429)
+          .json({ success: false, error: 'Rate limit exceeded. Please try again later.' });
         return;
       }
     }
@@ -68,7 +70,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Relief Swarm server running on http://0.0.0.0:${PORT}`);
+    process.stdout.write(`Relief Swarm server running on http://0.0.0.0:${PORT}\n`);
   });
 }
 

@@ -99,7 +99,7 @@ export interface ReliefEvent {
   id: string;
   type: EventType;
   timestamp: number;
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
 }
 
 export interface SimulationState {

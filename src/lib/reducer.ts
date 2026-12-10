@@ -10,7 +10,7 @@ export function simulationReducer(state: SimulationState, event: ReliefEvent): S
 
   switch (event.type) {
     case EventType.SIMULATION_RESET: {
-      const seed = event.payload.seed ?? 2026;
+      const seed = typeof event.payload['seed'] === 'number' ? event.payload['seed'] : 2026;
       return createInitialSimulationState(seed);
     }
 
@@ -31,8 +31,9 @@ export function simulationReducer(state: SimulationState, event: ReliefEvent): S
         if (seg.id === event.payload.segmentId) {
           return {
             ...seg,
-            currentRisk: Number(event.payload.risk) ?? seg.currentRisk,
-            isBlocked: Boolean(event.payload.isBlocked),
+            currentRisk:
+              typeof event.payload['risk'] === 'number' ? event.payload['risk'] : seg.currentRisk,
+            isBlocked: Boolean(event.payload['isBlocked']),
           };
         }
         return seg;
@@ -51,7 +52,9 @@ export function simulationReducer(state: SimulationState, event: ReliefEvent): S
 
       const needsApproval = plan.needsApproval;
       const updatedPlans = [...state.dispatchPlans, plan];
-      const updatedApprovalQueue = needsApproval ? [...state.approvalQueue, plan] : state.approvalQueue;
+      const updatedApprovalQueue = needsApproval
+        ? [...state.approvalQueue, plan]
+        : state.approvalQueue;
 
       return {
         ...state,
@@ -68,7 +71,11 @@ export function simulationReducer(state: SimulationState, event: ReliefEvent): S
 
       const updatedPlans = state.dispatchPlans.map((p) => {
         if (p.id === planId) {
-          return { ...p, approved, status: approved ? ('APPROVED' as const) : ('REJECTED' as const) };
+          return {
+            ...p,
+            approved,
+            status: approved ? ('APPROVED' as const) : ('REJECTED' as const),
+          };
         }
         return p;
       });
@@ -139,7 +146,8 @@ export function simulationReducer(state: SimulationState, event: ReliefEvent): S
       if (plan) {
         updatedVehicles = state.vehicles.map((veh) => {
           if (veh.id === plan.vehicleId) {
-            return { ...veh, status: 'IDLE' as const, currentLoadKg: 0, currentMissionId: undefined };
+            const { currentMissionId: _removed, ...rest } = veh;
+            return { ...rest, status: 'IDLE' as const, currentLoadKg: 0 };
           }
           return veh;
         });

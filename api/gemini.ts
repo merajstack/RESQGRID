@@ -2,7 +2,19 @@
 
 import { processGeminiRequest } from '../src/lib/server/geminiProxy';
 
-export default async function handler(req: any, res: any) {
+interface VercelRequestLike {
+  method?: string;
+  body?: unknown;
+}
+
+interface VercelResponseLike {
+  status: (code: number) => { json: (body: unknown) => void };
+}
+
+export default async function handler(
+  req: VercelRequestLike,
+  res: VercelResponseLike
+): Promise<void> {
   if (req.method !== 'POST') {
     res.status(405).json({ success: false, error: 'Method not allowed' });
     return;
