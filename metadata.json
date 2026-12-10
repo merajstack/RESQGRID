@@ -1,0 +1,6 @@
+{
+  "name": "Relief Swarm",
+  "description": "AI emergency response and supply chain coordination platform for disaster relief operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
